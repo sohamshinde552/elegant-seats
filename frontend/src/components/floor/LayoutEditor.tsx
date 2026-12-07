@@ -88,6 +88,23 @@ function getNextAvailablePosition(
     const cleanWidth = Math.max(1, Number(width));
     const cleanHeight = Math.max(1, Number(height));
 
+    const overlappingTable = tables.find(
+      (t) =>
+        t.id !== selectedTableId &&
+        cleanPosX < t.pos_x + t.width &&
+        cleanPosX + cleanWidth > t.pos_x &&
+        cleanPosY < t.pos_y + t.height &&
+        cleanPosY + cleanHeight > t.pos_y
+    );
+
+    if (overlappingTable) {
+      setError(
+        `Position (${cleanPosX}, ${cleanPosY}) overlaps with Table ${overlappingTable.table_number}. Please choose different coordinates.`
+      );
+      setIsSubmitting(false);
+      return;
+    }
+
     try {
       if (selectedTableId === 'new') {
         await createTable({
