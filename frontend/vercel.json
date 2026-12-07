@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://elegantseats-api.onrender.com/api/:path*"
+      "destination": "https://elegant-seats.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
