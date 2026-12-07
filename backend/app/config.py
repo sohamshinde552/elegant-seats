@@ -36,6 +36,10 @@ class Settings(BaseSettings):
     # Rate Limiting
     RATE_LIMIT_LOGIN: str = "10/minute"
     RATE_LIMIT_SYNC: str = "60/minute"
+
+    # Gemini Vision LLM for Menu Import
+    GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
     
     model_config = SettingsConfigDict(
         env_file=".env",

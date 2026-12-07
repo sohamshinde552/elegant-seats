@@ -200,7 +200,7 @@ export const MenuManagement: React.FC<MenuManagementProps> = ({
               onClick={() => setIsOCRModalOpen(true)}
               className="px-3.5 py-2 bg-stone-800 hover:bg-stone-700 text-cream-100 border border-stone-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all min-h-[40px]"
             >
-              Scan Menu OCR
+              Import Menu (AI / CSV)
             </button>
             <button
               onClick={() => setIsCategoryModalOpen(true)}

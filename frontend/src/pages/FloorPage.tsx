@@ -64,9 +64,9 @@ export const FloorPage: React.FC = () => {
             <button
               onClick={() => setIsOCROpen(true)}
               className="px-3 py-1.5 bg-stone-850 hover:bg-stone-800 border border-gold-600/40 text-gold-300 rounded-xl text-xs font-semibold min-h-[36px] flex items-center gap-1.5 transition-colors shadow-sm"
-              title="Scan paper menu to import dishes"
+              title="Import menu via Gemini Vision AI or CSV/Excel"
             >
-              Scan Menu
+              Import Menu
             </button>
 
             <button

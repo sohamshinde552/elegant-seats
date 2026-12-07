@@ -19,6 +19,17 @@ interface CartItem {
   notes: string;
 }
 
+function generateUUID(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
 export const MenuPanel: React.FC<MenuPanelProps> = ({ table, onClose, onNavigateToBilling }) => {
   const queryClient = useQueryClient();
   const { isOnline } = useNetworkStatus();
@@ -101,21 +112,21 @@ export const MenuPanel: React.FC<MenuPanelProps> = ({ table, onClose, onNavigate
     setIsSubmitting(true);
     setOrderSuccessMsg(null);
 
-    const itemsToSend = cartList.map((c) => ({
-      id: crypto.randomUUID(),
-      menu_item_id: c.menuItem.id,
-      item_name: c.menuItem.name,
-      unit_price_paise: c.menuItem.price_paise,
-      quantity: c.quantity,
-      notes: c.notes || undefined,
-    }));
-
     try {
+      const itemsToSend = cartList.map((c) => ({
+        id: generateUUID(),
+        menu_item_id: c.menuItem.id,
+        item_name: c.menuItem.name,
+        unit_price_paise: c.menuItem.price_paise,
+        quantity: c.quantity,
+        notes: c.notes || undefined,
+      }));
+
       if (isOnline) {
         if (!activeOrder) {
           // Open new order
           await createOrder({
-            id: crypto.randomUUID(),
+            id: generateUUID(),
             table_id: table.id,
             items: itemsToSend,
           });
@@ -128,7 +139,7 @@ export const MenuPanel: React.FC<MenuPanelProps> = ({ table, onClose, onNavigate
         setOrderSuccessMsg('Order sent successfully!');
       } else {
         // OFFLINE: Queue events in IndexedDB outbox
-        const orderId = activeOrder?.id || crypto.randomUUID();
+        const orderId = activeOrder?.id || generateUUID();
         if (!activeOrder) {
           await queueEvent('order_opened', {
             order_id: orderId,

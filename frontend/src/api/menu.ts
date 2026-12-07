@@ -77,7 +77,7 @@ export async function deleteItem(id: string): Promise<void> {
   });
 }
 
-export async function scanMenuOCR(file: File): Promise<OCRPreviewResult> {
+async function uploadMenuFile(endpoint: string, file: File): Promise<OCRPreviewResult> {
   const formData = new FormData();
   formData.append('file', file);
 
@@ -87,7 +87,7 @@ export async function scanMenuOCR(file: File): Promise<OCRPreviewResult> {
     headers['X-CSRF-Token'] = decodeURIComponent(csrfToken);
   }
 
-  const response = await fetch('/api/v1/menu/ocr/scan', {
+  const response = await fetch(endpoint, {
     method: 'POST',
     body: formData,
     credentials: 'include',
@@ -95,11 +95,19 @@ export async function scanMenuOCR(file: File): Promise<OCRPreviewResult> {
   });
 
   if (!response.ok) {
-    const err = await response.json().catch(() => ({ detail: 'OCR processing failed' }));
-    throw new Error(err.detail || 'OCR processing failed');
+    const err = await response.json().catch(() => ({ detail: 'Menu import failed' }));
+    throw new Error(err.detail || 'Menu import failed');
   }
 
   return response.json();
+}
+
+export async function scanMenuVision(file: File): Promise<OCRPreviewResult> {
+  return uploadMenuFile('/api/v1/menu/import/vision', file);
+}
+
+export async function uploadMenuSpreadsheet(file: File): Promise<OCRPreviewResult> {
+  return uploadMenuFile('/api/v1/menu/import/spreadsheet', file);
 }
 
 export async function bulkImportOCRItems(

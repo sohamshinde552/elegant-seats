@@ -1,8 +1,8 @@
-# TableFlow 🍽️
+# ElegantSeats
 
-> **Production-Quality Multi-Tenant Restaurant/Hotel Table & Order Management Progressive Web App (PWA) with Level 1 Offline Capability.**
+> **Production-Quality Multi-Tenant Restaurant Table & Order Management Progressive Web App (PWA) with Level 1 Offline Capability, Gemini Vision Menu Import, and Real-Time Kitchen Sync.**
 
-TableFlow gives restaurant owners, managers, and waitstaff a unified, real-time platform to manage floor layouts, take orders at tables, preview and settle tax-compliant bills, and track daily sales — even across intermittent connectivity drops.
+ElegantSeats gives restaurant owners, managers, and waitstaff a unified, real-time platform to manage floor layouts, take orders at tables, preview and settle tax-compliant bills, and track daily sales — even across intermittent connectivity drops.
 
 ---
 
@@ -18,7 +18,9 @@ TableFlow gives restaurant owners, managers, and waitstaff a unified, real-time 
    - Numeric fallback editor for precision touch and accessibility.
    - Responsive design tailored for 360px mobile viewports through large screens.
 
-3. **Menu & Order Management**:
+3. **Menu & Order Management (AI Vision + Spreadsheet Import)**:
+   - **Gemini Vision AI Menu Scan**: Photograph any physical menu card and extract categories, dish names, prices, and veg/non-veg status using `gemini-3.5-flash-lite` with structured JSON output and prompt-injection guardrails.
+   - **CSV / Excel Bulk Upload**: Import `.csv` or `.xlsx` menus in seconds.
    - Category tabs, instant search, veg/non-veg flags, +/- quantity controls (minimum 44px touch targets), notes per item (e.g., "less spicy"), and running cart.
    - Snapshot pricing stored in integer paise at order time to guarantee past bills never fluctuate with future price adjustments.
 

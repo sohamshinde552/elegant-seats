@@ -21,7 +21,7 @@ from app.schemas.menu import (
 )
 from app.core.dependencies import get_current_user, require_roles
 from app.core.audit_logger import log_audit_event
-from app.core.menu_ocr import perform_menu_ocr
+from app.core.menu_importer import parse_menu_with_gemini, parse_menu_spreadsheet
 
 router = APIRouter(prefix="/menu", tags=["Menu"])
 
@@ -103,19 +103,18 @@ async def delete_category(
     return None
 
 
-# --- Menu OCR Endpoints ---
+# --- Menu Import Endpoints (Gemini Vision LLM & CSV/Excel Spreadsheet) ---
 
-@router.post("/ocr/scan", response_model=OCRPreviewResponse)
-async def scan_menu_image(
+@router.post("/import/vision", response_model=OCRPreviewResponse)
+async def import_menu_vision(
     file: UploadFile = File(...),
     current_user: User = Depends(require_roles([UserRole.OWNER, UserRole.MANAGER]))
 ):
     """
-    Accepts a photographed physical restaurant menu image (JPEG/PNG/WebP/PDF).
-    Executes precise Tesseract OCR and parses structured categories, item names,
-    prices in paise, and veg/non-veg flags.
+    Accepts a photographed physical restaurant menu image (JPEG/PNG/WebP).
+    Uses Gemini Vision LLM with strict structured output and prompt-injection guardrails.
     """
-    if not file.content_type.startswith("image/"):
+    if not file.content_type or not file.content_type.startswith("image/"):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="File must be an image (JPEG, PNG, WebP)"
@@ -129,12 +128,52 @@ async def scan_menu_image(
         )
 
     try:
-        ocr_result = perform_menu_ocr(content)
-        return ocr_result
+        return parse_menu_with_gemini(content, mime_type=file.content_type)
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e)
+        )
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"OCR Processing failed: {str(e)}"
+            detail=f"AI menu extraction failed: {str(e)}"
+        )
+
+
+@router.post("/import/spreadsheet", response_model=OCRPreviewResponse)
+async def import_menu_spreadsheet(
+    file: UploadFile = File(...),
+    current_user: User = Depends(require_roles([UserRole.OWNER, UserRole.MANAGER]))
+):
+    """
+    Accepts a .csv or .xlsx spreadsheet with columns: Category, Item Name, Price, Veg/Non-Veg.
+    """
+    filename = file.filename or ""
+    if not (filename.lower().endswith(".csv") or filename.lower().endswith(".xlsx")):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="File must be a .csv or .xlsx spreadsheet."
+        )
+
+    content = await file.read()
+    if len(content) > 10 * 1024 * 1024:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Spreadsheet size exceeds 10MB limit."
+        )
+
+    try:
+        return parse_menu_spreadsheet(content, filename)
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e)
+        )
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Spreadsheet parsing failed: {str(e)}"
         )
 
 
@@ -367,19 +406,18 @@ async def delete_item(
     return None
 
 
-# --- Menu OCR Endpoints ---
+# --- Menu Import Endpoints (Gemini Vision LLM & CSV/Excel Spreadsheet) ---
 
-@router.post("/ocr/scan", response_model=OCRPreviewResponse)
-async def scan_menu_image(
+@router.post("/import/vision", response_model=OCRPreviewResponse)
+async def import_menu_vision(
     file: UploadFile = File(...),
     current_user: User = Depends(require_roles([UserRole.OWNER, UserRole.MANAGER]))
 ):
     """
-    Accepts a photographed physical restaurant menu image (JPEG/PNG/WebP/PDF).
-    Executes precise Tesseract OCR and parses structured categories, item names,
-    prices in paise, and veg/non-veg flags.
+    Accepts a photographed physical restaurant menu image (JPEG/PNG/WebP).
+    Uses Gemini Vision LLM with strict structured output and prompt-injection guardrails.
     """
-    if not file.content_type.startswith("image/"):
+    if not file.content_type or not file.content_type.startswith("image/"):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="File must be an image (JPEG, PNG, WebP)"
@@ -393,12 +431,52 @@ async def scan_menu_image(
         )
 
     try:
-        ocr_result = perform_menu_ocr(content)
-        return ocr_result
+        return parse_menu_with_gemini(content, mime_type=file.content_type)
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e)
+        )
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"OCR Processing failed: {str(e)}"
+            detail=f"AI menu extraction failed: {str(e)}"
+        )
+
+
+@router.post("/import/spreadsheet", response_model=OCRPreviewResponse)
+async def import_menu_spreadsheet(
+    file: UploadFile = File(...),
+    current_user: User = Depends(require_roles([UserRole.OWNER, UserRole.MANAGER]))
+):
+    """
+    Accepts a .csv or .xlsx spreadsheet with columns: Category, Item Name, Price, Veg/Non-Veg.
+    """
+    filename = file.filename or ""
+    if not (filename.lower().endswith(".csv") or filename.lower().endswith(".xlsx")):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="File must be a .csv or .xlsx spreadsheet."
+        )
+
+    content = await file.read()
+    if len(content) > 10 * 1024 * 1024:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Spreadsheet size exceeds 10MB limit."
+        )
+
+    try:
+        return parse_menu_spreadsheet(content, filename)
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e)
+        )
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Spreadsheet parsing failed: {str(e)}"
         )
 
 
