@@ -10,10 +10,9 @@ from app.routers import auth, restaurants, users, tables, menu, orders, billing,
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Create tables automatically if using SQLite (e.g. dev/test mode)
-    if "sqlite" in settings.DATABASE_URL:
-        async with engine.begin() as conn:
-            await conn.run_sync(Base.metadata.create_all)
+    # Create database tables automatically if they do not exist yet
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
     yield
     await engine.dispose()
 
