@@ -23,14 +23,46 @@ export const LayoutEditor: React.FC<LayoutEditorProps> = ({ tables, onClose, onR
   const [width, setWidth] = useState(selectedTable?.width || 2);
   const [height, setHeight] = useState(selectedTable?.height || 2);
 
+function getNextAvailablePosition(
+  tables: RestaurantTable[],
+  w = 2,
+  h = 2,
+  maxCols = 12
+): { x: number; y: number } {
+  if (tables.length === 0) return { x: 0, y: 0 };
+
+  const overlaps = (x: number, y: number) =>
+    tables.some(
+      (t) =>
+        x < t.pos_x + t.width &&
+        x + w > t.pos_x &&
+        y < t.pos_y + t.height &&
+        y + h > t.pos_y
+    );
+
+  // Scan row by row (with 1-cell gap or 0-cell gap) to find the first free slot
+  for (let y = 0; y < 50; y += h) {
+    for (let x = 0; x <= maxCols - w; x += w) {
+      if (!overlaps(x, y)) {
+        return { x, y };
+      }
+    }
+  }
+
+  // Fallback: place below the lowest table
+  const maxY = tables.reduce((m, t) => Math.max(m, t.pos_y + t.height), 0);
+  return { x: 0, y: maxY };
+}
+
   const handleSelectTable = (id: string) => {
     setSelectedTableId(id);
     setError(null);
     if (id === 'new') {
+      const nextPos = getNextAvailablePosition(tables, 2, 2, 12);
       setTableNumber(`T${tables.length + 1}`);
       setChairCount(4);
-      setPosX(0);
-      setPosY(0);
+      setPosX(nextPos.x);
+      setPosY(nextPos.y);
       setWidth(2);
       setHeight(2);
     } else {
