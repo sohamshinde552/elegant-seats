@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Order, OrderItem } from '../types/models';
 import { listOrders, voidOrderItem } from '../api/orders';
 import { getTables } from '../api/tables';
+import { SkeletonHandoff } from '../components/fx';
 
 export const OrdersPage: React.FC = () => {
   const navigate = useNavigate();
@@ -57,11 +58,13 @@ export const OrdersPage: React.FC = () => {
       </div>
 
       {isLoading ? (
-        <div className="text-center py-12 text-stone-500 text-sm">Loading orders...</div>
+        <SkeletonHandoff loading={true} rows={4} rowHeightClass="h-24">
+          <div />
+        </SkeletonHandoff>
       ) : orders.length === 0 ? (
         <div className="text-center py-16 bg-stone-900/60 border border-stone-800 rounded-3xl p-8">
           <span className="text-4xl block mb-2">📋</span>
-          <p className="text-sm font-semibold text-stone-200">No open orders right now.</p>
+          <p className="text-sm font-semibold text-stone-200">No orders yet. Tap a table to start.</p>
           <p className="text-xs text-stone-500 mt-1">Orders sent from the floor view will appear here in real time.</p>
         </div>
       ) : (

@@ -1,12 +1,14 @@
 import React from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { ConnectivityBadge } from '../common/ConnectivityBadge';
 import { useRealtime } from '../../hooks/useRealtime';
+import { GlidePill } from '../fx';
 
 export const AppShell: React.FC = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   useRealtime(!!user);
 
@@ -62,22 +64,13 @@ export const AppShell: React.FC = () => {
         </div>
 
         {/* Center Navigation Tabs (Desktop & Tablet) */}
-        <nav className="hidden md:flex items-center gap-1 bg-[#151618] p-1.5 rounded-full border border-stone-800/80 shadow-inner">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              className={({ isActive }) =>
-                `px-5 py-2 rounded-full text-xs sm:text-sm font-semibold min-h-[38px] flex items-center transition-all duration-200 ease-out will-change-transform ${
-                  isActive
-                    ? 'bg-[#B88632] text-[#141311] font-bold shadow-md shadow-[#B88632]/25 scale-[1.01]'
-                    : 'text-stone-400 hover:text-stone-200 hover:bg-stone-800/30'
-                }`
-              }
-            >
-              {item.label}
-            </NavLink>
-          ))}
+        <nav className="hidden md:flex items-center" aria-label="Primary navigation">
+          <GlidePill
+            ariaLabel="Primary navigation"
+            activeId={navItems.find((i) => location.pathname.startsWith(i.path))?.path || navItems[0]?.path || '/floor'}
+            onChange={(path) => navigate(path)}
+            items={navItems.map((item) => ({ id: item.path, label: item.label }))}
+          />
         </nav>
 
         {/* Right Actions */}

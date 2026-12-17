@@ -14,6 +14,7 @@ ElegantSeats gives restaurant owners, managers, and waitstaff a unified, real-ti
    - **🍽️ Waiter**: High-contrast, touch-optimized floor view, quick-order menu panel, cart, and bill request. Cannot edit tables, alter prices, or void items.
 
 2. **Floor Canvas & Visual Layout**:
+   - **Visual Floor Edit Mode**: Drag-and-drop table positioning, tap-to-place on touch devices, automatic 1-cell spacing collision prevention, and one-click auto-arrange.
    - Snap-to-grid interactive floor representation showing prominent bold table numbers, chair markers, and dual-indicator statuses (**FREE**, **OCCUPIED**, **BILL REQ**).
    - Numeric fallback editor for precision touch and accessibility.
    - Responsive design tailored for 360px mobile viewports through large screens.
@@ -33,6 +34,9 @@ ElegantSeats gives restaurant owners, managers, and waitstaff a unified, real-ti
    - **Zero floating-point arithmetic**: All currencies stored as integer paise (`BIGINT`), tax rates in basis points (1800 = 18.00%).
    - All subtotals, GST, service charges, discounts, and grand totals recalculated strictly on the server.
    - Printable receipt invoice with CSS print media styling.
+
+6. **Landing Page & Live Floor Pulse**:
+   - Redesigned full-bleed hero vignette with live floor pulse preview and updated AI Vision / CSV menu import feature highlights.
 
 ---
 
@@ -141,7 +145,7 @@ TableFlow/
     │   ├── components/   # FloorCanvas, TableCard, LayoutEditor, MenuPanel, AppShell
     │   ├── db/           # Dexie.js IndexedDB schema & outbox queue
     │   ├── hooks/        # useAuth, useNetworkStatus, useRealtime, useSyncQueue
-    │   ├── pages/        # LoginPage, FloorPage, OrdersPage, BillingPage, ReportsPage, SettingsPage
+    │   ├── pages/        # LandingPage, LoginPage, FloorPage, OrdersPage, BillingPage, ReportsPage, SettingsPage
     │   └── types/        # Domain TypeScript definitions
     └── vite.config.ts    # PWA configuration with Workbox service worker caching
 ```

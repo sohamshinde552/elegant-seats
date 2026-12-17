@@ -5,6 +5,7 @@ import { RestaurantSettings } from '../types/models';
 import { useAuth } from '../hooks/useAuth';
 import { MenuManagement } from '../components/menu/MenuManagement';
 import { StaffManagement } from '../components/staff/StaffManagement';
+import { GlidePill } from '../components/fx';
 
 export const SettingsPage: React.FC = () => {
   const queryClient = useQueryClient();
@@ -84,21 +85,14 @@ export const SettingsPage: React.FC = () => {
           </p>
         </div>
 
-        {/* Tab switcher - Pill capsule style matching uploaded image */}
-        <div className="flex items-center bg-[#151618] border border-stone-800/80 p-1.5 rounded-full w-fit max-w-full overflow-x-auto shadow-inner">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 ease-out whitespace-nowrap min-h-[38px] ${
-                activeTab === tab.id
-                  ? 'bg-[#B88632] text-[#141311] font-bold shadow-md shadow-[#B88632]/25 scale-[1.01]'
-                  : 'text-stone-400 hover:text-stone-200 hover:bg-stone-800/30'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+        {/* Tab switcher */}
+        <div className="max-w-full overflow-x-auto">
+          <GlidePill
+            ariaLabel="Settings sections"
+            activeId={activeTab}
+            onChange={(id) => setActiveTab(id as typeof activeTab)}
+            items={tabs.map((tab) => ({ id: tab.id, label: tab.label }))}
+          />
         </div>
       </div>
 

@@ -1,6 +1,7 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getDailyReport, DailyReport } from '../api/reports';
+import { SkeletonHandoff } from '../components/fx';
 
 export const ReportsPage: React.FC = () => {
   const { data: report, isLoading, error } = useQuery<DailyReport>({
@@ -19,7 +20,9 @@ export const ReportsPage: React.FC = () => {
       </div>
 
       {isLoading ? (
-        <div className="p-12 text-center text-stone-500 text-sm">Loading daily figures...</div>
+        <SkeletonHandoff loading={true} rows={4} rowHeightClass="h-20">
+          <div />
+        </SkeletonHandoff>
       ) : error || !report ? (
         <div className="p-8 text-center text-red-400 text-sm">Failed to load report data.</div>
       ) : (
